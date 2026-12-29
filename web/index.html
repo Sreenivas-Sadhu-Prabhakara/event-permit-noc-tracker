@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Event Permit &amp; NOC Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Event Permit &amp; NOC Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <span class="tag" id="data-file" title="Where your data is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Weddings &amp; events · India</p>
+    <h1>Track every permit and NOC an event needs, before the day</h1>
+    <p class="lede">A large wedding or event needs a stack of permissions — fire NOC, police permission, a loudspeaker permit, a temporary liquor licence, sign-off on any temporary structure — from different offices on different timelines. One missing permit can stop the event on the day. Keep them in one place, work each apply-by deadline back from the event date, and see at a glance what is still outstanding.</p>
+    <div class="who">
+      <span class="pill">Event managers, banquet venues, wedding planners</span>
+      <span class="pill reg">Rules are state &amp; city specific — confirm locally</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="event-select">Event <span class="hint">pick one, or add a new one under the Events tab</span></label>
+      <select id="event-select"></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Status board</button>
+    <button type="button" data-tab="permits" aria-pressed="false">Add or edit a permit</button>
+    <button type="button" data-tab="docs" aria-pressed="false">Documents</button>
+    <button type="button" data-tab="events" aria-pressed="false">Events</button>
+    <button type="button" data-tab="lists" aria-pressed="false">Starting lists</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── status board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Is every blocking permit on this event's list granted?</h2>
+    <div id="verdict"></div>
+    <div class="counts" id="counts"></div>
+    <div class="btnrow" id="board-actions" hidden>
+      <a class="btn ghost" id="export-link" href="#">Download the board (CSV)</a>
+      <button class="btn ghost" type="button" id="print-btn">Print this board</button>
+    </div>
+    <div id="board"></div>
+
+    <h3 class="sub" id="gaps-head" hidden>Permits in the starting list that are not on this event</h3>
+    <p class="hint" id="gaps-hint" hidden>Whether each of these applies depends on your event and your city. They are a prompt to decide, never a finding that you are breaking the law. Add the ones that apply; ignore the rest.</p>
+    <div id="gaps"></div>
+
+    <p class="note">This board answers only from the permits you have entered for this event, and only from the dates and stages you typed. A permit you never added cannot appear here, and a date typed wrongly stays wrong. A "granted" board means the permits on your list are in hand — it does not mean your list is complete, and it does not make the event lawful.</p>
+  </section>
+
+  <!-- ───────── add or edit a permit ───────── -->
+  <section class="card panel" id="panel-permits" hidden>
+    <h2>Add or edit a permit for this event</h2>
+    <p class="hint">Start from a permit in the Starting lists tab, or type your own here. Mark a permit <strong>blocking</strong> if holding the event without it would be unlawful — that is what the board's verdict turns on.</p>
+    <form id="permit-form" autocomplete="off">
+      <input type="hidden" id="p-editing">
+      <div class="row2">
+        <div class="field">
+          <label for="p-label">What the permit is called</label>
+          <div class="inp"><input type="text" id="p-label" required placeholder="Fire NOC"></div>
+        </div>
+        <div class="field">
+          <label for="p-kind">Short code <span class="hint">left blank, made from the name</span></label>
+          <div class="inp"><input type="text" id="p-kind" placeholder="fire-noc"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-authority">Who issues it</label>
+        <div class="inp"><input type="text" id="p-authority" placeholder="Local fire service"></div>
+      </div>
+      <div class="field">
+        <label for="p-link">Official application link or portal <span class="hint">plain text; the tool never opens it</span></label>
+        <div class="inp"><input type="text" id="p-link" placeholder="https://..."></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-stage">Stage</label>
+          <select id="p-stage"></select>
+        </div>
+        <div class="field">
+          <label for="p-lead">Lead time, in days <span class="hint">how far before the event to apply</span></label>
+          <div class="inp"><input type="number" id="p-lead" min="0" max="730" step="1" placeholder="21"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-applied">Applied on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="p-applied"></div>
+        </div>
+        <div class="field">
+          <label for="p-decided">Granted / decided on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="p-decided"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-ref">Reference number <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="p-ref"></div>
+      </div>
+      <div class="toggles">
+        <label for="p-blocking"><input type="checkbox" id="p-blocking"> Holding the event without it would be unlawful (blocking)</label>
+        <label for="p-unverified"><input type="checkbox" id="p-unverified"> This requirement is not yet confirmed with the office</label>
+      </div>
+      <div class="field">
+        <label for="p-source">Rule / source <span class="hint">the circular or notice this comes from, if any</span></label>
+        <div class="inp"><input type="text" id="p-source"></div>
+      </div>
+      <div class="field">
+        <label for="p-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="p-notes"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this permit</button>
+        <button class="btn ghost" type="reset" id="permit-reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── documents ───────── -->
+  <section class="card panel" id="panel-docs" hidden>
+    <h2>Documents to gather, per permit</h2>
+    <p class="hint">The document names are this tool's own suggestion, not any office's published list — add, rename or remove them to match what your office actually asks for. Nothing is uploaded; these are a checklist of what you have in hand. Ticks are saved as you go.</p>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="docs-print">Print these sheets</button>
+    </div>
+    <div id="docs-body"></div>
+  </section>
+
+  <!-- ───────── events ───────── -->
+  <section class="card panel" id="panel-events" hidden>
+    <h2>Events</h2>
+    <p class="hint">An event is one occasion with its own date, city and permit list. Changing an event's date moves every apply-by deadline on its board at once — nothing is stored that could point at the old date.</p>
+    <form id="event-form" autocomplete="off">
+      <input type="hidden" id="e-editing">
+      <div class="row2">
+        <div class="field">
+          <label for="e-name">Event name</label>
+          <div class="inp"><input type="text" id="e-name" required placeholder="Rao–Mehta wedding"></div>
+        </div>
+        <div class="field">
+          <label for="e-date">Event date</label>
+          <div class="inp"><input type="date" id="e-date"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="e-city">City</label>
+          <div class="inp"><input type="text" id="e-city" placeholder="Pune"></div>
+        </div>
+        <div class="field">
+          <label for="e-venue">Venue</label>
+          <div class="inp"><input type="text" id="e-venue" placeholder="Green Lawns banquet hall"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="e-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="e-notes"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save event</button>
+        <button class="btn ghost" type="reset" id="event-reset">New / clear</button>
+      </div>
+    </form>
+    <h3 class="sub">Your events</h3>
+    <div id="event-list"></div>
+  </section>
+
+  <!-- ───────── starting lists ───────── -->
+  <section class="card panel" id="panel-lists" hidden>
+    <h2>Starting lists</h2>
+    <p class="hint">A starting list is a set of typical permits you add to an event in one go, then confirm and correct. The built-in list below covers the permissions a large Indian event commonly needs; every entry is a prompt to check, not a confirmed requirement. Save your own list once you know a city's stack.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="add-builtin">Add the whole built-in list to this event</button>
+    </div>
+    <h3 class="sub" id="builtin-name"></h3>
+    <div id="builtin-list"></div>
+
+    <h3 class="sub">Your saved lists</h3>
+    <p class="hint">Capture the current event's permits as a reusable list for a city, or delete a list you no longer need. Saved lists carry the permit shapes only, not any dates or stages.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="city-name">Save this event's permits as a list called</label>
+        <div class="inp"><input type="text" id="city-name" placeholder="Pune weddings"></div>
+      </div>
+      <div class="field endbtn">
+        <button class="btn ghost" type="button" id="city-save-btn">Save as a list</button>
+      </div>
+    </div>
+    <div id="city-list"></div>
+  </section>
+
+  <!-- ───────── settings & data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+
+    <h3 class="sub">Your details</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-planner">Planner or company name <span class="hint">optional; shown only to you</span></label>
+        <div class="inp"><input type="text" id="s-planner"></div>
+      </div>
+      <div class="field">
+        <label for="s-duesoon">"Due to apply" window, in days <span class="hint">how early the board flags a deadline</span></label>
+        <div class="inp has-suf"><input type="number" id="s-duesoon" min="1" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine. Back it up by copying that file; restore by putting it back. No permit paper is ever uploaded or stored — the tool holds a reference number and notes you type, nothing more.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Official portals</h3>
+    <p class="hint">This tool has no connection to any government system and never contacts one. These addresses are plain text, to copy into your own browser.</p>
+    <pre tabindex="0">Rules that apply to an event are set by your state and city, so the offices
+that matter are local:
+
+  Local fire service / State Fire &amp; Emergency Services   (fire NOC)
+  Local police station or Police Commissionerate         (police permission)
+  Authority under the Noise Pollution Rules, 2000         (loudspeaker permit)
+  State Excise Department                                 (temporary liquor licence)
+  Municipal corporation / local body                      (temporary structure)
+
+National rule worth knowing: the Noise Pollution (Regulation and Control)
+Rules, 2000 require written permission for a loudspeaker and bar its use
+between 10 p.m. and 6 a.m. except in closed premises; a State may allow use
+to midnight on a limited number of occasions. Confirm the current text and
+your local relaxations before you rely on this.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your data stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

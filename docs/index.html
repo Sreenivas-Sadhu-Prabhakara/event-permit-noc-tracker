@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="description" content="A local, offline tool that tracks every permit and NOC a large event needs — fire, police, loudspeaker, temporary liquor, temporary-structure safety — works each apply-by deadline back from the event date, and shows what is still outstanding. Part of Open MSME.">
+<title>Event Permit &amp; NOC Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Event Permit &amp; NOC Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Weddings &amp; events · India</p>
+    <h1>Every permit and NOC for an event, tracked back from the day</h1>
+    <p class="lede">A large wedding or event needs a stack of permissions from different offices on different timelines — a fire NOC, police permission, a loudspeaker permit, a temporary liquor licence, sign-off on any temporary structure. One missing permit can stop the event on the day. This tool keeps them in one place, works each apply-by deadline back from the event date, and answers one question plainly: is every blocking permit on this event's list actually granted?</p>
+    <div class="who">
+      <span class="pill">Event managers · banquet venues · wedding planners</span>
+      <span class="pill reg">Go · standard library only</span>
+      <span class="pill">Runs offline on your machine</span>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>One board per event</h3><p>Each event has its own date, city, venue and permit list. Every apply-by date is worked back from the event date, so moving the date moves every deadline at once.</p></div>
+      <div class="feat"><h3>Apply-by, not just expiry</h3><p>Give a permit a lead time and the board shows the date you must apply by, whether it has passed, and how long is left — overdue in red, due soon in amber.</p></div>
+      <div class="feat"><h3>Applied is not granted</h3><p>A lodged application is not a permission. Only a permit you mark <em>granted</em> clears the event; one that is merely applied for stays amber until the office decides.</p></div>
+      <div class="feat"><h3>A scoped verdict</h3><p>“All blocking permits on this event's list are granted” — never “you are compliant”. It also counts the permits in the starting list you have <em>not</em> added, so a short list cannot read as a clean one.</p></div>
+      <div class="feat"><h3>Document checklists</h3><p>Tick off the papers each office wants. The suggested lists are the tool's own prompt, not an official list — edit them to match what your office asks for.</p></div>
+      <div class="feat"><h3>Yours, offline</h3><p>Everything is one JSON file on your machine. No accounts, no uploads, no outbound calls of any kind. Back up by copying the file.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Event managers, banquet venues and wedding planners in India who juggle several permits across several offices for each event, and need to see at a glance what is still outstanding before the day.</p>
+
+    <h2>A worked example</h2>
+    <p class="note">The figures below are made up to show how the board reads. They are not anyone's real deadlines — your lead times and which permits apply are yours to set and confirm.</p>
+    <p>Say a wedding is booked for <strong>20 January 2027</strong> in Pune, and today is <strong>1 December 2026</strong>. You add the built-in list and set lead times:</p>
+    <ul>
+      <li><strong>Fire NOC</strong>, lead 30 days → apply by <strong>21 December 2026</strong>. 20 days away: on track, but not yet applied.</li>
+      <li><strong>Temporary liquor licence</strong>, lead 21 days → apply by <strong>30 December 2026</strong>. You have applied — amber, <em>awaiting a decision, not yet granted</em>.</li>
+      <li><strong>Loudspeaker permission</strong>, lead 15 days → apply by <strong>5 January 2027</strong>. Granted — green.</li>
+    </ul>
+    <p>The verdict reads: <em>“1 of 3 blocking permits on this list is not yet granted.”</em> The liquor licence is listed as outstanding because an application is not a permission. The board also notes the two built-in permits you did not add — police permission and temporary-structure safety — as gaps to decide on. It never tells you the event is lawful; only that the permits on your list are, or are not, in hand.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or newer.</li>
+      <li>Clone the repository and, from its folder, run <code>go run .</code></li>
+      <li>Open the address it prints (by default <code>http://127.0.0.1:8080</code>) in your browser.</li>
+      <li>Add an event with its date, add the permits it needs from a starting list, and track each one to granted. Your data is saved to a JSON file beside the program; copy that file to back it up.</li>
+    </ol>
+    <p>To keep the data file somewhere specific, pass <code>-data /path/to/your-events.json</code>. To change the address, pass <code>-addr 127.0.0.1:9000</code>.</p>
+
+    <h2>Scope and accuracy</h2>
+    <p>The rules for an event — whether a permit is needed, which office issues it, how long it takes, what documents it wants, and the permitted hours for amplified sound — are set by your <strong>state and city</strong> and they change. This tool ships none of them as settled fact. The built-in list is a prompt: every entry is marked unverified, every lead time is a conservative default you must confirm, and no form number is invented. The one national rule it states — that the <a href="https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/noisef.pdf">Noise Pollution (Regulation and Control) Rules, 2000</a> require written permission for a loudspeaker and restrict its use at night — is shown as a note and drives no calculation.</p>
+    <p>The tool does <strong>not</strong> file anything, does not submit applications, and does not make anyone compliant. A “granted” board means the permits you listed are in hand — it does not mean your list is complete. Confirm the full set of permissions with your local fire service, police and excise office. This is part of <strong>Open MSME</strong>, free and open tools for micro and small businesses.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your data stays on your machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
