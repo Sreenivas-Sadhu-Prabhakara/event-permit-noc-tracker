@@ -98,6 +98,29 @@ func TestVerdictEmptyAndNoDate(t *testing.T) {
 	}
 }
 
+// The docs page (docs/index.html) quotes a verdict sentence verbatim for the
+// worked example. A permit that is on-track but NOT YET APPLIED FOR is still not
+// granted, so it is outstanding just like one that is merely applied for. This
+// pins the engine's output to exactly what the docs claim, so the two cannot
+// drift: an earlier docs draft said "1 of 3 ... is not yet granted" while the
+// engine (correctly) reports two.
+func TestVerdictWorkedExampleMatchesDocs(t *testing.T) {
+	r := New()
+	e, _ := r.PutEvent(Event{Name: "Rao wedding", City: "Pune", Date: MustParseDate("2027-01-20")})
+	_, _ = r.PutPermit(e.ID, Permit{Kind: "fire-noc", Label: "Fire NOC", Blocking: true, Stage: StageTodo, LeadDays: 30})
+	_, _ = r.PutPermit(e.ID, Permit{Kind: "temporary-liquor-licence", Label: "Liquor", Blocking: true, Stage: StageApplied, LeadDays: 21})
+	_, _ = r.PutPermit(e.ID, Permit{Kind: "loudspeaker-permission", Label: "Loudspeaker", Blocking: true, Stage: StageGranted, LeadDays: 15})
+	v, _ := r.VerdictFor(e.ID, MustParseDate("2026-12-01"))
+	if v.BlockingTotal != 3 || v.BlockingGranted != 1 || len(v.Outstanding) != 2 {
+		t.Fatalf("worked example: total=%d granted=%d outstanding=%d, want 3/1/2 (fire not-yet-applied is outstanding too)",
+			v.BlockingTotal, v.BlockingGranted, len(v.Outstanding))
+	}
+	const want = "2 of 3 blocking permits on this list are not yet granted."
+	if v.Headline != want {
+		t.Errorf("headline = %q, want %q (keep docs/index.html in step)", v.Headline, want)
+	}
+}
+
 // A permit marked "not needed" is excluded from what the event requires.
 func TestVerdictNotNeededExcluded(t *testing.T) {
 	r, id := seedEvent(t)
