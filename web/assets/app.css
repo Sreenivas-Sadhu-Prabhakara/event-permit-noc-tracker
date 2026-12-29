@@ -75,7 +75,11 @@
   border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2);
   color: var(--ink-3); vertical-align: middle; margin-left: 6px; }
 .tagb.block { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
-.tagb.unver { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+/* The amber warn hue is too light for small text on the tinted tag background;
+   darken it in light mode and lighten it in dark so it clears AA both ways. */
+.tagb.unver { color: #92400e; border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tagb.unver { color: #f0a35a; } }
+:root[data-theme="dark"] .tagb.unver { color: #f0a35a; }
 
 /* board record cards — stack on every width, so a phone never cuts a number */
 #board { display: grid; gap: 12px; }

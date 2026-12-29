@@ -1,1 +1,9 @@
 :root{--tool:#6d28d9}
+
+/* The shared topbar (brand + "All tools" hub link + Theme button) does not fit
+   on one line on a narrow phone; let it wrap instead of scrolling the page
+   sideways. Lives here because both the app and the docs page load this file. */
+@media (max-width:480px){
+  .topbar .wrap{height:auto;min-height:54px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;row-gap:4px;}
+  .topbar .sp{margin-left:0;}
+}
